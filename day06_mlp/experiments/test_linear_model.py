@@ -1,5 +1,5 @@
 import torch
-from .linear_model import LinearModel
+from day06_mlp.experiments.linear_model import LinearModel
 
 model = LinearModel()
 
