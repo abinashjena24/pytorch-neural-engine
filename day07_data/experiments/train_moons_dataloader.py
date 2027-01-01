@@ -1,13 +1,12 @@
 import torch
 import torch.nn as nn
-from torch.utils.data import DataLoader
 
 from day06_mlp.experiments.moons_dataset import (
     X_train, X_val, y_train, y_val
 )
 from day06_mlp.models import MLP
 
-from data.datasets import TensorPairDataset
+from data.datasets import make_loaders
 
 
 def train_model(batch_size, epochs=300):
@@ -15,25 +14,15 @@ def train_model(batch_size, epochs=300):
     torch.manual_seed(42)
 
     # Create datasets
-    train_dataset = TensorPairDataset(X_train, y_train)
-    val_dataset = TensorPairDataset(X_val, y_val)
-
-    # Separate generator for reproducible shuffling
-    generator = torch.Generator().manual_seed(43)
-
-    # Create DataLoaders
-    train_loader = DataLoader(
-        train_dataset,
-        batch_size=batch_size,
-        shuffle=True,
-        generator=generator
-    )
-
-    val_loader = DataLoader(
-        val_dataset,
-        batch_size=batch_size,
-        shuffle=False
-    )
+# Create DataLoaders using make_loaders()
+    train_loader, val_loader, mean, std = make_loaders(
+    X=X_train,
+    y=y_train,
+    X_val=X_val,
+    y_val=y_val,
+    batch_size=batch_size,
+    seed=42
+)
 
     # Model
     model = MLP(

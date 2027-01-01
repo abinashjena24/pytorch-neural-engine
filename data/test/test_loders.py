@@ -4,11 +4,9 @@ from data.datasets import make_loaders
 X = torch.randn(1000, 2)
 y = torch.randint(0, 2, (1000,))
 
-train_loader, val_loader = make_loaders(
-    X,
-    y,
-    batch_size=64,
-    val_frac=0.2,
+train_loader, val_loader, mean, std = make_loaders(
+    X, y,
+    batch_size=32,
     seed=42
 )
 

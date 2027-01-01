@@ -39,30 +39,29 @@ def test_mismatched_lengths():
 def test_batch_shapes():
     X = torch.randn(1000, 2)
     y = torch.randint(0, 2, (1000,))
-    
-    train_loader, val_loader = make_loaders(
+
+    train_loader, val_loader, mean, std = make_loaders(
         X, y,
-        batch_size=64,
-        val_frac=0.2,
+        batch_size=32,
         seed=42
     )
-    assert len(train_loader) == 13
-    assert len(val_loader) == 4
 
-    X_batch, y_batch = next(iter(train_loader))
+    assert len(train_loader) == 25
+    assert len(val_loader) == 7
 
-    assert X_batch.shape == (64, 2)
-    assert y_batch.shape == (64,)
+    batch_X, batch_y = next(iter(train_loader))
+
+    assert batch_X.shape == (32, 2)
+    assert batch_y.shape == (32,)
 
 def test_samples_epoch():
     X = torch.randn(1000, 2)
     y = torch.randint(0, 2, (1000,))
     
-    train_loader, val_loader = make_loaders(
-        X, y,
-        batch_size=64,
-        val_frac=0.2,
-        seed=42
+    train_loader, val_loader, mean, std = make_loaders(
+    X, y,
+    batch_size=32,
+    seed=42
     )
     total_samples = 0
     for x_batch,y_batch in train_loader:
@@ -92,6 +91,7 @@ def test_no_overlap():
 
     assert len(train_indices) == 800
     assert len(val_indices) == 200
+    
 
 def test_no_data_leakage():
 
@@ -105,14 +105,11 @@ def test_no_data_leakage():
 
     y = torch.tensor([0, 1, 0, 1, 0])
 
-    train_loader, val_loader = make_loaders(
-        X,
-        y,
-        batch_size=2,
-        val_frac=0.2,
-        seed=42
+    train_loader, val_loader, mean, std = make_loaders(
+    X, y,
+    batch_size=32,
+    seed=42
     )
-
     train_x = torch.cat([batch_x for batch_x, _ in train_loader])
 
     val_x = torch.cat([batch_x for batch_x, _ in val_loader])
